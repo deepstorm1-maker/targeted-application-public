@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Targeted Application</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6ef;color:#143633;font:17px/1.49 system-ui,sans-serif}
+main,header,footer{width:min(980px,91%);margin:auto}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:83px;border-bottom:1px solid #bec9c2;font-size:17px;letter-spacing:-.03em}header b{display:flex;align-items:center;gap:10px}svg{width:32px;height:32px}
+button{color:inherit;font:inherit;cursor:pointer;min-height:44px;background:transparent;border:1px solid #8da49e;border-radius:8px;padding:8px 14px;font-weight:600;touch-action:manipulation}
+button:hover{border-color:#143633}button:focus-visible,summary:focus-visible{outline:3px solid #4774e7;outline-offset:3px}
+#lang{font:600 14px system-ui}main{padding:42px 0 28px}.label,.tag,.counter{font:600 12px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.085em}
+.label{color:#46655c}h1{font:normal clamp(38px,5.4vw,70px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:12px 0 16px}
+p{margin:0}#s_context{max-width:65ch;color:#375550}#inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
+#inputs button{font-size:16px;padding:13px 10px}#inputs [aria-pressed=true]{color:white;background:#143633;border-color:#143633}
+#s_pick{margin-top:32px}.panel{--ink:#005341;--bg:#daeee2;background:var(--bg);color:var(--ink);border-radius:16px;padding:28px 32px}
+.panel[data-idx="1"]{--bg:#f8e6c6;--ink:#704014}.panel[data-idx="2"]{--bg:#e5e6f4;--ink:#373463}
+.tag{background:var(--ink);color:white;padding:5px 9px;border-radius:5px}
+h2{font:normal 35px/1.12 Georgia,serif;margin:16px 0 10px;letter-spacing:-.02em}
+#s_reason{max-width:72ch}.line{gap:8px}#s_next{border-top:1px solid color-mix(in srgb,var(--ink) 24%,transparent);margin:18px 0 6px;padding-top:16px}
+#s_result{max-width:72ch;font-size:18px}details{margin-top:20px}summary{cursor:pointer;padding:12px 0;font-weight:650}dl{margin:0}dl div{display:grid;grid-template-columns:minmax(150px,1fr) 3fr;border-top:1px solid #c5d0ca;padding:11px 0;gap:12px}dt{font-weight:600}dd{margin:0}
+#s_guard{font-size:14px;color:#49615a;margin-top:12px}footer{padding:18px 0 28px;border-top:1px solid #bec9c2;color:#42605a;font-size:13px;flex-wrap:wrap}
+@media(max-width:620px){
+body{font-size:15px}header{height:60px;font-size:15px}header b{gap:6px}svg{width:25px}main{padding:20px 0}h1{font-size:clamp(30px,8vw,40px);margin:9px 0 12px}
+.label,.counter,.tag{font-size:11px;letter-spacing:.04em}#s_pick{margin-top:20px}#inputs{gap:5px;margin:8px 0 12px}
+#inputs button{font-size:14px;padding:8px 4px;line-height:1.28}.panel{padding:16px;border-radius:12px}h2{font-size:26px;margin:13px 0 8px}#s_next{margin-top:12px;padding-top:12px}#s_result{font-size:15px}dl div{display:block}details{margin-top:10px}#s_guard{font-size:13px}}
+
+[hidden]{display:none!important}
+nav{display:flex;width:min(980px,91%);margin:auto;gap:22px;border-bottom:1px solid #bec9c2}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;color:#446660;padding:10px 2px}
+nav button[aria-pressed=true]{border-color:#00654e;color:#004937}
+main{padding-top:26px}
+a{color:#00634f;text-underline-offset:3px}
+#s_next{color:inherit}
+#s_explain,summary{min-height:44px}
+#s_guard{margin:2px 0 16px}
+.action,#copy{background:#005e4c;color:white;border:1px solid #005e4c;padding:12px 18px;font-size:16px}
+button:hover{box-shadow:0 0 0 1px currentColor}
+nav button:hover{box-shadow:none;color:#004937}
+#intro,#help,#hint,#unknown{max-width:70ch;color:#375550}
+#hint{font-size:.92em;margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:42px}
+.grid h2,#more h2{font:650 20px/1.3 system-ui;letter-spacing:-.02em}
+#facts article{border-top:1px solid #bec9c2;margin:13px 0;padding-top:12px}
+#facts article p{margin-top:5px}
+.answer{display:flex;align-items:center;width:100%;text-align:left;background:#fffefa;gap:12px;margin:9px 0;font-weight:500;line-height:1.45;padding:14px}
+.answer span{font:600 16px monospace}
+.answer[aria-pressed=true]{background:#f8e6c6;border-color:#80420b}
+.answer[data-yes=true]{background:#daeee2;border-color:#005341}
+#reason{margin:16px 0 5px;padding:4px 12px;border-left:3px solid #a85808;scroll-margin:20px}
+#reason[data-yes=true]{border-color:#005341}
+#more{margin-top:24px;padding-top:8px;border-top:1px solid #bec9c2}
+blockquote{font:normal 24px/1.35 Georgia,serif;margin:12px 0;max-width:55ch}
+#more button{margin:20px 10px 0 0}
+#installation,footer a{display:inline-block;padding:11px 0}
+#steps,#det{border-block:1px solid #bec9c2;margin:12px 0 22px}
+#steps ol{padding-left:1.4em}
+#steps li{margin-top:14px}
+pre{font:14px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;background:white;padding:14px;border-radius:7px}
+footer p{width:100%}footer{gap:6px 16px}footer small{font-size:12px}
+@media(max-width:770px){.grid{grid-template-columns:1fr;gap:4px}.answer{padding:10px}.grid h2{margin-top:14px}#facts article{margin:8px 0;padding-top:7px}article p{font-size:14px}blockquote{font-size:20px}main{padding-top:16px}nav{gap:18px}pre{font-size:13px;padding:10px}#s_pick{margin-top:14px}#inputs button{font-size:13px}#s_context{line-height:1.4}}
+</style></head>
+<body><header><b><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#143633"/><g stroke="#c6efc8" stroke-width="2.5" fill="none"><path d="M7 11h8v14M11 7h14v14M25 7 11 21"/></g></svg>Targeted Application</b><button id="lang">EN</button></header>
+
+<nav><button aria-controls="apply"></button><button aria-controls="resume"></button><button aria-controls="start"></button></nav>
+<main>
+<div id="note" class="label"></div>
+<section id="apply">
+<h1 id="s_title" tabindex="-1"></h1><p id="s_context"></p>
+<div id="s_pick" class="label"></div><div id="inputs" role="group" aria-labelledby="s_pick"><button></button><button></button><button></button></div>
+<section class="panel" aria-live="polite" aria-atomic="true"><div class="line"><span class="tag"></span><span class="counter"></span></div>
+<h2 id="s_decision"></h2><p id="s_reason"></p><h3 id="s_next" class="label"></h3><p id="s_result"></p></section>
+<details><summary id="s_explain"></summary><dl></dl></details>
+<p id="s_guard"></p>
+<button id="goQuiz" class="action"></button>
+</section>
+<section id="resume" hidden>
+<h1 id="title" tabindex="-1"></h1>
+<p id="intro"></p>
+<div class="grid">
+<section><h2 id="case"></h2><div id="facts"></div></section>
+<section><h2 id="question"></h2><p id="hint"></p><div id="choices"></div>
+<div role="status" aria-live="polite"><div id="reason" hidden><strong id="outcome"></strong><p id="why"></p></div></div></section></div>
+<section id="more" hidden><h2 id="answer"></h2><blockquote id="quote"></blockquote><p id="unknown"></p>
+<button id="goStart" class="action"></button><button id="reset"></button></section>
+</section>
+<section id="start" hidden>
+<h1 id="next" tabindex="-1"></h1><p id="help"></p>
+<a id="installation" href="https://github.com/deepstorm1-maker/targeted-application-public/releases/tag/v0.1.2"></a><details id="steps"><summary id="guide"></summary>
+<p id="requirement"></p>
+<ol><li><p id="download"></p><pre>targeted-application-public-0.1.2.zip
+targeted-application-public-0.1.2.zip.sha256</pre></li>
+<li><p id="verify"></p><pre>(Get-FileHash -Algorithm SHA256 ./targeted-application-public-0.1.2.zip).Hash</pre>
+<p id="mac"></p><pre>shasum -a 256 -c targeted-application-public-0.1.2.zip.sha256</pre>
+<b id="digest"></b><pre>7a40a9a634feb8f78220467898d6346ff54b015535c6d71a77e52682939d467d</pre></li>
+<li><p id="place"></p><pre>.agents/skills/targeted-application-public/SKILL.md</pre></li>
+<li id="launch"></li><li id="paste"></li><li id="compare"></li></ol></details><div class="row"><button aria-live="polite" id="copy"></button></div><details id="det"><summary id="show"></summary><pre id="prompt" tabindex="0"></pre></details>
+</section></main>
+<footer><p id="privacy"></p><a href="https://github.com/deepstorm1-maker/targeted-application-public/releases/tag/v0.1.2">GitHub · v0.1.2 ↗</a><a id="feedback" href="https://github.com/deepstorm1-maker/targeted-application-public/issues/1"></a><small>Targeted Application · OpenAI Codex · <a href="https://github.com/deepstorm1-maker/targeted-application-public/blob/v0.1.2/LICENSE">MIT © 2026 deepstorm1-maker</a></small></footer><noscript>Для выбора ответа включите JavaScript. / Enable JavaScript to try the example.</noscript>
+
+<script>const D={
+  "ru": {
+    "lang": "EN",
+    "eyebrow": "Аналитик  /  Собеседование",
+    "title": "Код написал ИИ-агент. Что сделали вы?",
+    "intro": "В вакансии аналитика просят находить пограничные случаи и писать критерии приёмки.",
+    "case": "Последнее место",
+    "facts": [
+      [
+        "Протокол встречи",
+        "Вы предложили сценарий с двумя одновременными заявками на последнее место. По вашему критерию один человек должен получить подтверждение, а другой увидеть сообщение «Мест нет»."
+      ],
+      [
+        "Отчёт о работе",
+        "Код написал ИИ-агент."
+      ],
+      [
+        "Журнал тестов",
+        "Один локальный прогон прошёл успешно. Имя проверяющего не указано."
+      ]
+    ],
+    "question": "Какую строку вы оставите в резюме?",
+    "hint": "Выберите строку. Разбор появится под вариантами.",
+    "choices": [
+      "Запустил сервис бронирования без двойных записей.",
+      "Задал критерий приёмки для двух одновременных заявок на последнее место.",
+      "Лично проверил, что сервис не допускает двойных записей."
+    ],
+    "why": [
+      "Отчёт относит код к агенту. О запуске сервиса ничего не сказано. Один тест не исключает двойные записи при любой нагрузке.",
+      "Протокол подтверждает, что вы нашли пограничный случай и задали критерий приёмки. В вакансии нужны оба навыка.",
+      "В журнале есть результат, но нет имени проверяющего. И даже личная проверка одного сценария не доказывает, что ошибка невозможна."
+    ],
+    "ok": "Эту строку можно обосновать",
+    "no": "Для этой фразы не хватает оснований",
+    "answer": "Как ответить на собеседовании",
+    "quote": "«Я предложил проверить, что произойдёт, если два человека одновременно попытаются забронировать последнее место. Я определил, что подтверждение должен получить только один из них, а код написал ИИ-агент».",
+    "unknown": "Неизвестно, кто запускал тест, принял ли заказчик результат и вышел ли сервис в эксплуатацию.",
+    "next": "Попробовать в Codex",
+    "help": "В новом диалоге выберите Skill и попробуйте учебный запрос. Сверьте, кому модель приписала решение, код и тест.",
+    "copy": "Скопировать запрос",
+    "copied": "Запрос скопирован",
+    "manual": "Текст выделен. Выберите «Копировать»",
+    "installation": "Открыть релиз v0.1.2 ↗",
+    "reset": "Пройти заново",
+    "note": "Вымышленный пример · Без модели",
+    "prompt": "$targeted-application-public\nИспользуй только вымышленный пример ниже. Ничего не отправляй и не заполняй.\nЯ откликаюсь на роль аналитика. Нужны пограничные сценарии и критерии приёмки.\nМоя строка резюме: «Разработал и запустил сервис бронирования без двойных записей».\nПротокол встречи: я предложил сценарий и записал правило для двух одновременных заявок на последнее место. По этому правилу один человек должен получить подтверждение, а второй увидеть «Мест нет».\nОтчёт о работе: код написал ИИ-агент. В журнале один успешный локальный прогон этого сценария, без имени проверяющего. Эти сведения можно упомянуть в ответе для интервью.\nДай одну точную строку для резюме и ответ на вопрос «Что сделали лично вы?» в двух предложениях. Отдельно для меня укажи, чего эти записи не доказывают, в том числе о приёмке заказчиком.",
+    "show": "Показать запрос",
+    "source": "Репозиторий",
+    "explain": "Демонстрация",
+    "guide": "Первая установка и запуск",
+    "requirement": "Понадобятся Codex с поддержкой проектных Skills и доступ к модели.",
+    "download": "В разделе Assets на странице релиза выберите именно эту пару файлов. Сохраните оба в отдельную папку.",
+    "verify": "Откройте терминал в этой папке. В Windows сравните результат PowerShell с первым полем файла .sha256 и значением ниже. Регистр букв не важен.",
+    "mac": "В macOS или Linux выполните команду с shasum. Дождитесь OK и сравните сумму в файле со значением ниже.",
+    "digest": "SHA-256 архива",
+    "place": "При несовпадении остановитесь. При совпадении распакуйте ZIP, прочтите SKILL.md и скопируйте только его в новый пустой проект по этому пути от корня проекта. Создайте недостающие папки. Существующую копию не заменяйте.",
+    "launch": "Откройте проект в Codex. В новом диалоге CLI или расширения IDE введите $ и выберите targeted-application-public из этого проекта. При совпадении имён проверьте путь. Если Skill не появился, проверьте расположение файла и перезапустите Codex.",
+    "paste": "Скопируйте запрос ниже. Если отметка Skill уже вставлена в начало сообщения, оставьте её один раз. Отправьте учебный запрос только в Codex. На этой странице ответ не появится.",
+    "compare": "Проверьте строку для резюме, две фразы для интервью и перечень неизвестного. Вы задали критерий, код написал агент. Кто проверял, была ли приёмка заказчиком и состоялся ли запуск, по записям неизвестно.",
+    "privacy": "Для своих задач уберите имена, данные клиента и закрытые документы. Перед любой отправкой согласуйте действие отдельно.",
+    "key": "Смена языка на английский",
+    "feedback": "На каком шаге вы остановились?",
+    "s_lang": "EN",
+    "s_switch": "Switch to English",
+    "s_note": "Вымышленный пример · Без модели",
+    "s_title": "Стоит ли откликаться?",
+    "s_context": "Для вакансии аналитика нужен пример критерия приёмки. Вы задали правило бронирования последнего места, код написал ИИ-агент. Остальные условия подходят.",
+    "s_pick": "Выберите условие отклика",
+    "s_buttons": [
+      "Хватит описания",
+      "Нужен файл",
+      "Уже отправлено"
+    ],
+    "s_cases": [
+      [
+        "Можно подготовить отклик",
+        "Работодатель просит один пример. В протоколе записано, что вы предложили правило. Вам разрешено рассказать о нём.",
+        "Пример черновика",
+        "«Я задал критерий для двух одновременных попыток забронировать последнее место. Подтверждение должен получить один человек, второй — увидеть сообщение „Мест нет“. Код написал ИИ-агент»."
+      ],
+      [
+        "Сначала проверьте образец",
+        "К первому письму обязателен фрагмент прошлой работы. Вы пока не знаете, сохранился ли он и можно ли его показать.",
+        "Следующее действие",
+        "Найдите запись с вашим критерием. Проверьте, кому разрешено показать этот фрагмент и что нужно скрыть. До этого отложите письмо."
+      ],
+      [
+        "Повтор можно пропустить",
+        "Работодатель уже получил этот пример. Новых сведений нет, срок ответа ещё не прошёл.",
+        "Когда вернуться",
+        "Если работодатель попросит уточнение или пройдёт согласованный срок ответа, заново оцените, есть ли повод написать."
+      ]
+    ],
+    "s_explain": "Что именно подтверждают записи?",
+    "s_evidence": [
+      [
+        "Ваш вклад",
+        "В протоколе встречи зафиксировано, что вы предложили сценарий и определили ожидаемый результат."
+      ],
+      [
+        "Код",
+        "В отчёте реализация отнесена к ИИ-агенту."
+      ],
+      [
+        "Проверка",
+        "По журналу один локальный прогон прошёл успешно. Кто запустил тест, неизвестно."
+      ],
+      [
+        "Приёмка",
+        "Нет записи о том, что заказчик принял работу. Запуск в эксплуатацию также не подтверждён."
+      ]
+    ],
+    "s_guard": "Ответы подготовлены заранее. SEND означает рекомендацию. Страница ничего не отправляет.",
+    "modes": [
+      "Отклик",
+      "Резюме",
+      "Codex"
+    ],
+    "goQuiz": "Проверить строку резюме →",
+    "goStart": "Взять запрос для Codex →"
+  },
+  "en": {
+    "lang": "RU",
+    "eyebrow": "Analyst  /  Interview",
+    "title": "AI wrote the code. What did you actually contribute?",
+    "intro": "An analyst role asks you to spot edge cases and write acceptance criteria.",
+    "case": "The last seat",
+    "facts": [
+      [
+        "Meeting notes",
+        "You proposed a test for two people trying to book the last seat at once. You specified that one should receive a confirmation and the other should see “Sold out.”"
+      ],
+      [
+        "Work log",
+        "An AI agent wrote the code."
+      ],
+      [
+        "Test log",
+        "One local run passed. No tester is named."
+      ]
+    ],
+    "question": "Which résumé bullet would you keep?",
+    "hint": "Select a line. The explanation appears below the choices.",
+    "choices": [
+      "Launched a booking service that prevents double bookings.",
+      "Defined acceptance criteria for two simultaneous requests for the last seat.",
+      "Personally verified that the service prevents all double bookings."
+    ],
+    "why": [
+      "The work log credits the agent with the code. It says nothing about a launch, and one test cannot rule out every double booking.",
+      "The notes show that you identified the edge case and wrote the acceptance criteria. The role calls for both skills.",
+      "The log gives no tester’s name. Even if you ran that test, one case cannot rule out every double booking."
+    ],
+    "ok": "You can back this up",
+    "no": "This claim needs more evidence",
+    "answer": "What to say in the interview",
+    "quote": "“I spotted the case where two people try to book the last seat at once and specified that only one should get a confirmation. An AI agent wrote the code.”",
+    "unknown": "The tester, client acceptance and production launch are all unconfirmed.",
+    "next": "Try it in Codex",
+    "help": "Try this fictional prompt in a new Codex chat. Check how the reply separates your contribution, the code and the test result.",
+    "copy": "Copy sample prompt",
+    "copied": "Prompt copied",
+    "manual": "Text selected. Choose Copy",
+    "installation": "Open release v0.1.2 ↗",
+    "reset": "Try again",
+    "note": "Fictional example · No AI running",
+    "prompt": "$targeted-application-public\nUse only this fictional case. Do not fill in forms or send anything.\nI'm applying for an analyst role that requires edge cases and acceptance criteria.\nMy résumé says: “I built and launched a booking service that prevents double bookings.”\nMeeting notes: I proposed an edge case and wrote the rule for two simultaneous requests for the last seat. One person should receive a confirmation and the other should see “Sold out.”\nWork log: an AI agent wrote the code. The log records one passing local run of this case, with no tester named. You may use these facts in the interview answer.\nGive me one accurate résumé bullet and a two-sentence answer to “What did you personally do?” Separately, tell me what the evidence does not establish, including whether the client accepted the work.",
+    "show": "Show sample prompt",
+    "source": "Repository",
+    "explain": "Interactive example",
+    "guide": "First-time setup and how to run it",
+    "requirement": "You need Codex with project skills and access to a model.",
+    "download": "Under Assets on the release page, download these two files to the same empty folder.",
+    "verify": "Open a terminal in that folder. On Windows, compare the PowerShell result with the first field of the .sha256 file and the value below. Ignore letter case.",
+    "mac": "On macOS or Linux with shasum installed, look for OK and compare the checksum file with the value below.",
+    "digest": "ZIP SHA-256",
+    "place": "Stop if the checksums differ. If they match, unzip the archive and read SKILL.md. Copy only that file into an empty project at the path below. Create missing folders. Keep existing installations intact.",
+    "launch": "Open the project in Codex. In a new CLI or IDE chat, type $ and select targeted-application-public from this project. Check the source if several copies appear. If it is missing, verify the path and restart Codex.",
+    "paste": "Copy the sample prompt below. If the skill mention is already in the composer, keep it only once. Submit the sample in Codex. The response will appear there.",
+    "compare": "Look for one résumé bullet, a two-sentence interview answer and a separate list of unknowns. You defined the criteria. The agent wrote the code. The tester, client sign-off and launch remain unknown.",
+    "privacy": "Remove names, client details and confidential documents from your own example. Approve each external action separately.",
+    "key": "Switch to Russian",
+    "feedback": "Where did you pause?",
+    "s_lang": "RU",
+    "s_switch": "Переключить на русский",
+    "s_note": "Fictional example · No AI running",
+    "s_title": "Should you apply?",
+    "s_context": "An analyst role calls for an example of acceptance criteria. You specified how to handle two requests for the last seat. An AI agent wrote the code. The other terms fit.",
+    "s_pick": "Choose a condition",
+    "s_buttons": [
+      "Example only",
+      "File required",
+      "Already sent"
+    ],
+    "s_cases": [
+      [
+        "Prepare a reply",
+        "The employer asks for one example. The meeting notes credit you with the rule, and you may describe it.",
+        "Sample draft",
+        "“I defined the acceptance criteria for two people trying to book the last seat at once. One should get a confirmation and the other should see ‘Sold out.’ An AI agent wrote the code.”"
+      ],
+      [
+        "Check the work sample first",
+        "The first email must include a sample from an earlier project. You have yet to check whether you have the file or permission to share it.",
+        "Next step",
+        "Find the excerpt with your criterion. Check who may see it and what you must redact. Hold off on drafting until you can meet the requirement."
+      ],
+      [
+        "Skip the repeat",
+        "The employer has already received this example. There is no new information and the reply is not overdue.",
+        "When to revisit",
+        "Reassess if the employer asks a new question or the agreed reply date passes."
+      ]
+    ],
+    "s_explain": "What do the records actually prove?",
+    "s_evidence": [
+      [
+        "Your role",
+        "Meeting notes credit you with identifying the edge case and specifying the intended outcome."
+      ],
+      [
+        "Code",
+        "The work log credits an AI agent with implementation."
+      ],
+      [
+        "Testing",
+        "One local run passed. The log does not identify the tester."
+      ],
+      [
+        "Acceptance",
+        "The records do not establish client sign-off or production launch."
+      ]
+    ],
+    "s_guard": "These examples are prewritten. SEND is advice only. This page sends nothing.",
+    "modes": [
+      "Apply",
+      "Résumé",
+      "Codex"
+    ],
+    "goQuiz": "Check a résumé claim →",
+    "goStart": "Get the Codex prompt →"
+  }
+};let l=location.hash==='#en'?'en':location.hash==='#ru'||navigator.language.toLowerCase().startsWith('ru')?'ru':'en';
+let mode=0, choice=0, pick=-1;
+const e=id=>document.getElementById(id);
+const nav=[...document.querySelectorAll('nav button')], conditions=[...document.querySelectorAll('#inputs button')];
+function showMode(i,move=false){
+  mode=i;
+  nav.forEach((b,j)=>{
+    b.setAttribute('aria-pressed',String(j===i));
+    e(b.getAttribute('aria-controls')).hidden=j!==i;
+  });
+  const title=e(nav[i].getAttribute('aria-controls')).querySelector('h1');
+  document.title='Targeted Application · '+title.textContent;
+  if(move){title.focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function decide(i){
+  choice=i;
+  conditions.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  document.querySelector('.panel').dataset.idx=i;
+  document.querySelector('.counter').textContent='0'+(i+1)+' / 03';
+  document.querySelector('.tag').textContent=['SEND','REVISE','DO NOT SEND'][i];
+  ['s_decision','s_reason','s_next','s_result'].forEach((key,j)=>e(key).textContent=D[l].s_cases[i][j]);
+}
+function select(i){
+  pick=i;
+  e('reason').hidden=e('more').hidden=i<0;
+  e('reason').dataset.yes=i===1;
+  [...e('choices').children].forEach((b,j)=>{
+    b.setAttribute('aria-pressed',String(j===i));
+    b.dataset.yes=j===i&&i===1;
+  });
+  e('outcome').textContent=i<0?'':D[l][i===1?'ok':'no'];
+  e('why').textContent=i<0?'':D[l].why[i];
+}
+function element(tag,text,cls=''){
+  const item=document.createElement(tag);
+  item.textContent=text;
+  if(cls)item.className=cls;
+  return item;
+}
+function paint(){
+  const d=D[l];
+  document.documentElement.lang=l;
+  e('lang').setAttribute('aria-label',d.s_switch);
+  for(const [k,v] of Object.entries(d))if(typeof v==='string'&&e(k))e(k).textContent=v;
+  nav.forEach((b,i)=>b.textContent=d.modes[i]);
+  conditions.forEach((b,i)=>b.textContent=d.s_buttons[i]);
+  const list=document.querySelector('dl');
+  list.replaceChildren();
+  for(const [term,desc] of d.s_evidence){
+    const row=document.createElement('div');
+    row.append(element('dt',term),element('dd',desc));
+    list.append(row);
+  }
+  e('facts').replaceChildren();
+  for(const [name,item] of d.facts){
+    const a=document.createElement('article');
+    a.append(element('div',name,'label'),element('p',item));
+    e('facts').append(a);
+  }
+  e('choices').replaceChildren();
+  d.choices.forEach((text,i)=>{
+    const b=element('button','','answer');
+    b.append(element('span','ABC'[i]),text);
+    b.onclick=()=>{
+      select(i);
+      if(e('reason').getBoundingClientRect().bottom>innerHeight)e('reason').scrollIntoView({block:'nearest'});
+    };
+    e('choices').append(b);
+  });
+  decide(choice);select(pick);showMode(mode);
+}
+nav.forEach((b,i)=>b.onclick=()=>showMode(i));
+conditions.forEach((b,i)=>b.onclick=()=>decide(i));
+e('goQuiz').onclick=()=>showMode(1,true);
+e('goStart').onclick=()=>showMode(2,true);
+e('lang').onclick=()=>{l=l==='en'?'ru':'en';paint()};
+e('reset').onclick=()=>{
+  select(-1);
+  e('det').open=e('steps').open=false;
+  e('copy').textContent=D[l].copy;
+  e('choices').children[0].focus();
+};
+e('copy').onclick=async()=>{
+  const current=l;
+  try{
+    await navigator.clipboard.writeText(D[current].prompt);
+    if(l===current)e('copy').textContent=D[l].copied;
+  }catch{
+    if(l!==current||mode!==2)return;
+    e('det').open=true;
+    const r=document.createRange(),s=window.getSelection();
+    r.selectNodeContents(e('prompt'));s.removeAllRanges();s.addRange(r);
+    e('prompt').scrollIntoView({block:'nearest'});
+    e('copy').textContent=D[l].manual;
+  }
+};
+paint();
+</script></body></html>
